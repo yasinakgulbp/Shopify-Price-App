@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= product.title %> - Fiyat Güncelleyici</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f6f6f7;
+            color: #202223;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #008060, #00a076);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .breadcrumb {
+            background: #fff;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #e1e3e5;
+        }
+        
+        .breadcrumb a {
+            color: #008060;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .product-card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e1e3e5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .product-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 2rem;
+            border-bottom: 1px solid #e1e3e5;
+        }
+        
+        .product-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 1px solid #e1e3e5;
+            flex-shrink: 0;
+        }
+        
+        .product-image.placeholder {
+            background: linear-gradient(45deg, #f6f6f7, #e1e3e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #6d7175;
+        }
+        
+        .product-info h2 {
+            font-size: 1.75rem;
+            color: #202223;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+        
+        .product-info .meta {
+            color: #6d7175;
+            font-size: 0.875rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .control-panel {
+            padding: 2rem;
+            background: #fafbfb;
+            border-bottom: 1px solid #e1e3e5;
+        }
+        
+        .control-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #202223;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .discount-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .discount-btn {
+            padding: 1rem;
+            border: 2px solid #e1e3e5;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        
+        .discount-btn:hover {
+            border-color: #008060;
+            background: #f6fffc;
+            transform: translateY(-2px);
+        }
+        
+        .discount-btn.active {
+            border-color: #008060;
+            background: #008060;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,128,96,0.3);
+        }
+        
+        .discount-percent {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: block;
+        }
+        
+        .discount-label {
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            opacity: 0.8;
+        }
+        
+        .custom-discount {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e1e3e5;
+        }
+        
+        .custom-discount label {
+            font-weight: 500;
+            color: #202223;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .custom-discount input {
+            width: 100px;
+            padding: 0.75rem;
+            border: 1px solid #e1e3e5;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        
+        .custom-discount input:focus {
+            outline: none;
+            border-color: #008060;
+            box-shadow: 0 0 0 3px rgba(0,128,96,0.1);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: #008060;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #006d50;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,128,96,0.3);
+        }
+        
+        .btn-danger {
+            background: #d73502;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #b02e02;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(215,53,2,0.3);
+        }
+        
+        .btn-secondary {
+            background: #6d7175;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a5d61;
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .variants-section {
+            padding: 2rem;
+        }
+        
+        .variants-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #202223;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .variants-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e1e3e5;
+        }
+        
+        .variants-table th {
+            background: #fafbfb;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 500;
+            color: #202223;
+            border-bottom: 1px solid #e1e3e5;
+            font-size: 0.875rem;
+        }
+        
+        .variants-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f1f1;
+            vertical-align: middle;
+            font-size: 0.875rem;
+        }
+        
+        .variants-table tbody tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .price {
+            font-weight: 600;
+            color: #202223;
+        }
+        
+        .compare-price {
+            color: #6d7175;
+            text-decoration: line-through;
+        }
+        
+        .discount-badge {
+            background: #d73502;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .savings {
+            color: #008060;
+            font-weight: 500;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-size: 0.875rem;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        
+        .loading::after {
+            content: "⏳ Güncelleniyor...";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            z-index: 1000;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .product-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .discount-selector {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .custom-discount {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span>🎯</span>
+        <h1>Karşılaştırma Fiyatı Güncelleyici</h1>
+    </div>
+
+    <div class="breadcrumb">
+        <a href="/">← Ürün Listesine Dön</a>
+    </div>
+
+    <div class="container">
+        <div class="product-card">
+            <div class="product-header">
+                <% if (product.image) { %>
+                    <img src="<%= product.image %>" alt="<%= product.title %>" class="product-image">
+                <% } else { %>
+                    <div class="product-image placeholder">📦</div>
+                <% } %>
+                <div class="product-info">
+                    <h2><%= product.title %></h2>
+                    <div class="meta">
+                        <span>ID: <%= product.id %></span>
+                        <span><%= product.variants.length %> varyant</span>
+                        <span>Store: <%= shopDomain %></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <h3 class="control-title">
+                    <span>🎯</span> İndirim Oranı Seç
+                </h3>
+                
+                <div class="discount-selector">
+                    <button class="discount-btn" data-discount="20">
+                        <span class="discount-percent">%20</span>
+                        <span class="discount-label">Hafif İndirim</span>
+                    </button>
+                    <button class="discount-btn" data-discount="30">
+                        <span class="discount-percent">%30</span>
+                        <span class="discount-label">Orta İndirim</span>
+                    </button>
+                    <button class="discount-btn" data-discount="40">
+                        <span class="discount-percent">%40</span>
+                        <span class="discount-label">İyi İndirim</span>
+                    </button>
+                    <button class="discount-btn" data-discount="50">
+                        <span class="discount-percent">%50</span>
+                        <span class="discount-label">Yarı Fiyat</span>
+                    </button>
+                    <button class="discount-btn" data-discount="60">
+                        <span class="discount-percent">%60</span>
+                        <span class="discount-label">Büyük İndirim</span>
+                    </button>
+                </div>
+
+                <div class="custom-discount">
+                    <label for="customDiscount">
+                        <span>🎛️</span> Özel İndirim Oranı:
+                    </label>
+                    <input type="number" id="customDiscount" min="10" max="80" placeholder="%" />
+                    <span style="color: #6d7175; font-size: 0.875rem;">(10-80 arası)</span>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="updateBtn" class="btn btn-primary">
+                        <span>💰</span> Karşılaştırma Fiyatlarını Güncelle
+                    </button>
+                    <button id="clearBtn" class="btn btn-danger">
+                        <span>🧹</span> Karşılaştırma Fiyatlarını Temizle
+                    </button>
+                    <a href="/" class="btn btn-secondary">
+                        <span>←</span> Ürün Listesi
+                    </a>
+                    <button id="refreshBtn" class="btn btn-secondary" onclick="location.reload()">
+                        <span>🔄</span> Yenile
+                    </button>
+                </div>
+
+                <div id="alertContainer"></div>
+            </div>
+
+            <div class="variants-section">
+                <h3 class="variants-title">
+                    <span>📋</span> Varyant Detayları
+                </h3>
+                <table class="variants-table">
+                    <thead>
+                        <tr>
+                            <th>Varyant</th>
+                            <th>Mevcut Fiyat</th>
+                            <th>Karşılaştırma Fiyatı</th>
+                            <th>İndirim</th>
+                            <th>Tasarruf</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% product.variants.forEach(variant => { %>
+                            <tr>
+                                <td><%= variant.title %></td>
+                                <td class="price"><%= variant.price.toFixed(2) %> TL</td>
+                                <td>
+                                    <% if (variant.compareAtPrice) { %>
+                                        <span class="compare-price"><%= variant.compareAtPrice.toFixed(2) %> TL</span>
+                                    <% } else { %>
+                                        <span style="color: #6d7175;">Belirtilmemiş</span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <% if (variant.currentDiscount > 0) { %>
+                                        <span class="discount-badge">-<%= variant.currentDiscount %>%</span>
+                                    <% } else { %>
+                                        <span style="color: #6d7175;">-</span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <% if (variant.compareAtPrice) { %>
+                                        <span class="savings"><%= (variant.compareAtPrice - variant.price).toFixed(2) %> TL</span>
+                                    <% } else { %>
+                                        <span style="color: #6d7175;">-</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedDiscount = null;
+        const productId = '<%= product.id %>';
+        const productName = '<%= product.title %>';
+        const variantCount = <%= product.variants.length %>;
+        
+        // İndirim oranı seçimi
+        document.querySelectorAll('.discount-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Önceki seçimi temizle
+                document.querySelectorAll('.discount-btn').forEach(b => b.classList.remove('active'));
+                // Yeni seçimi işaretle
+                btn.classList.add('active');
+                selectedDiscount = parseInt(btn.dataset.discount);
+                
+                // Özel indirim alanını temizle
+                document.getElementById('customDiscount').value = '';
+            });
+        });
+        
+        // Özel indirim girişi
+        document.getElementById('customDiscount').addEventListener('input', (e) => {
+            // Sabit butonları temizle
+            document.querySelectorAll('.discount-btn').forEach(b => b.classList.remove('active'));
+            selectedDiscount = parseInt(e.target.value);
+        });
+        
+        // Güncelleme butonu
+        document.getElementById('updateBtn').addEventListener('click', async () => {
+            const discount = selectedDiscount || parseInt(document.getElementById('customDiscount').value);
+            
+            if (!discount || discount < 10 || discount > 80) {
+                showAlert('⚠️ Lütfen 10-80 arası bir indirim oranı seçin!', 'error');
+                return;
+            }
+            
+            // 🛡️ GÜVENLİK: Onay popup'ı
+            if (!confirm(`⚠️ ONAY GEREKLİ\n\n"${productName}" ürününün ${variantCount} varyantına %${discount} indirim uygulanacak.\n\nEmin misiniz?`)) {
+                return;
+            }
+            
+            // Aşırı yüksek indirim için ekstra uyarı
+            if (discount > 60) {
+                if (!confirm(`🚨 DİKKAT!\n\n%${discount} çok yüksek bir indirim oranı!\n\nGerçekten devam etmek istiyor musunuz?`)) {
+                    return;
+                }
+            }
+            
+            await updateComparePrices(discount);
+        });
+        
+        // Temizleme butonu
+        document.getElementById('clearBtn').addEventListener('click', async () => {
+            // 🛡️ GÜVENLİK: Onay popup'ı
+            if (!confirm(`⚠️ ONAY GEREKLİ\n\n"${productName}" ürününün tüm karşılaştırma fiyatları silinecek.\n\nEmin misiniz?`)) {
+                return;
+            }
+            
+            await clearComparePrices();
+        });
+        
+        // Karşılaştırma fiyatlarını güncelle
+        async function updateComparePrices(discountPercent) {
+            const container = document.querySelector('.product-card');
+            container.classList.add('loading');
+            
+            try {
+                const response = await fetch(`/update/${productId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ discountPercent })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showAlert(`❌ ${result.error}`, 'error');
+                }
+                
+            } catch (error) {
+                showAlert(`❌ Bağlantı hatası: ${error.message}`, 'error');
+            }
+            
+            container.classList.remove('loading');
+        }
+        
+        // Karşılaştırma fiyatlarını temizle
+        async function clearComparePrices() {
+            const container = document.querySelector('.product-card');
+            container.classList.add('loading');
+            
+            try {
+                const response = await fetch(`/clear/${productId}`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showAlert(`❌ ${result.error}`, 'error');
+                }
+                
+            } catch (error) {
+                showAlert(`❌ Bağlantı hatası: ${error.message}`, 'error');
+            }
+            
+            container.classList.remove('loading');
+        }
+        
+        // Alert göster
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            container.innerHTML = '';
+            container.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+        
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log(`🎯 ${productName} - Fiyat güncelleyici hazır!`);
+            console.log(`📊 ${variantCount} varyant bulundu`);
+        });
+    </script>
+</body>
+</html>
